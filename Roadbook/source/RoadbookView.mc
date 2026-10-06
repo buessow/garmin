@@ -358,6 +358,9 @@ class RoadbookView extends Ui.View {
     if (poiMode != null && (poiMode as String).equals("toilet")) {
       return "no upcoming toilets";
     }
+    if (poiMode != null && (poiMode as String).equals("grocery")) {
+      return "no upcoming groceries";
+    }
     return "no upcoming food";
   }
 

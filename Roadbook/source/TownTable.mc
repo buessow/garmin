@@ -29,13 +29,15 @@ class TownTable {
   static const TIME_TOGGLE_SEC = 3;
 
   // The heading is the least informative thing on screen - the same word every time - so it is
-  // dimmed to the lighter of the two greys and the rows keep the eye.
-  private const TITLE_COLOR = Gfx.COLOR_LT_GRAY;
+  // dimmed below the white rows so they keep the eye. Lighter than Gfx.COLOR_LT_GRAY (0xAAAAAA),
+  // which was hard to read in sunlight; on a 16bpp Edge a literal shows as is.
+  private const TITLE_COLOR = 0xC8C8C8;
   // Teal rather than Gfx.COLOR_BLUE (0x00AAFF), which reads heavy against the black background.
   // There is no teal constant, and these Edges are 16bpp with no fixed palette, so a literal is
   // fine - it is quantised to RGB565, which for a flat UI colour is invisible. Blue is kept a shade
-  // above green so a pass can't be taken for the destination's green at a glance.
-  private const PEAK_COLOR = 0x33CCDD;
+  // above green so a pass can't be taken for the destination's green at a glance, and lighter
+  // than the original 0x33CCDD for sunlight, while still clearly not white.
+  private const PEAK_COLOR = 0x66DDEE;
 
   function draw(
       dc as Gfx.Dc, towns as Array, course as Dictionary?, destination as Dictionary?,
@@ -260,7 +262,8 @@ class TownTable {
   // Device-local wall clock, honouring the watch's 12/24-hour setting. Arrival is computed from
   // "now" rather than from when the server answered, so it stays consistent with the "+" span next
   // to it and reads as "when you get there if you set off now" while the rider is stopped.
-  private function formatClock(epochSec as Number) as String {
+  // Also used by PoiNavigationMenu.
+  static function formatClock(epochSec as Number) as String {
     var info = Time.Gregorian.info(new Time.Moment(epochSec), Time.FORMAT_SHORT);
     var hour = info.hour;
     if (!System.getDeviceSettings().is24Hour) {

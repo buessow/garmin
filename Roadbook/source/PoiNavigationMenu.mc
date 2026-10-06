@@ -1,6 +1,7 @@
 import Toybox.Lang;
 
 using Shared.Log;
+using Shared.Util;
 using Toybox.Communications;
 using Toybox.PersistedContent;
 using Toybox.Position;
@@ -12,6 +13,9 @@ using Toybox.WatchUi as Ui;
 class PoiNavigationMenu extends Ui.Menu2 {
   function initialize(pois as Array, title as String) {
     Menu2.initialize({ :title => "Select: " + title });
+    // A menu can't alternate like TownTable's time column, so the line under each name carries the
+    // arrival clock time only: when choosing a stop, "when do I get there" is what decides.
+    var nowSec = Util.nowSec();
     for (var i = 0; i < pois.size(); i++) {
       var poi = pois[i] as Dictionary;
       var displayName = poi[:displayName];
@@ -19,6 +23,10 @@ class PoiNavigationMenu extends Ui.Menu2 {
       var offRouteMeter = poi[:offRouteMeter];
       if (offRouteMeter != null) {
         detail += " / " + formatDistance(offRouteMeter as Number) + " off";
+      }
+      var durationSecond = poi[:durationSecond];
+      if (durationSecond != null) {
+        detail += " / " + TownTable.formatClock(nowSec + (durationSecond as Number));
       }
       addItem(new Ui.MenuItem(
           displayName == null ? poi[:name] as String : displayName as String,
@@ -183,6 +191,8 @@ class PoiActionMenuDelegate extends Ui.Menu2InputDelegate {
         return "bar";
       case "bakery":
         return "bakery";
+      case "grocery":
+        return "grocery+store";
     }
     return "point+of+interest";
   }
@@ -197,7 +207,8 @@ class PoiActionMenuDelegate extends Ui.Menu2InputDelegate {
         (kind != null && (kind as String).equals("toilet") && name.equals("Public toilet")) ||
         (kind != null && (kind as String).equals("restaurant") && name.equals("Restaurant")) ||
         (kind != null && (kind as String).equals("bar") && name.equals("Bar")) ||
-        (kind != null && (kind as String).equals("bakery") && name.equals("Bakery"))) {
+        (kind != null && (kind as String).equals("bakery") && name.equals("Bakery")) ||
+        (kind != null && (kind as String).equals("grocery") && name.equals("Grocery store"))) {
       return type;
     }
     return type + "+" + Communications.encodeURL(name);

@@ -6,8 +6,9 @@ using Toybox.Activity;
 using Toybox.Application.Properties;
 
 // Wraps Shared.HttpClient to call GET /device/roadbook and parse the response into a flat
-// array of town dictionaries: {:name, :distanceMeter, :place, :larger}. "larger" marks the
-// response's nextLargerTown, merged into the same row if it's already among nextTowns.
+// array of town dictionaries: {:name, :distanceMeter, :place, :larger}. "larger" marks every town
+// or city (the server already applies its population thresholds to `place`), plus the response's
+// nextLargerTown, merged into the same row if it's already among nextTowns.
 //
 // Also surfaces the uploaded course as {:name, :lengthMeter, :ascentMeter}, the server's own
 // "status" string, and separately the course's own destination as
@@ -85,6 +86,11 @@ class RoadbookClient {
     parameters["riddenAscentMeter"] = info.totalAscent.toString();
   }
 
+  // "town" and "city" as sent by the server, which also lifts big villages by population.
+  private function isLargerPlace(place) as Boolean {
+    return place != null && (place.equals("town") || place.equals("city"));
+  }
+
   function onResult(result as Dictionary<String, Object>) as Void {
     requestPending = false;
     var cb = callback;
@@ -132,7 +138,7 @@ class RoadbookClient {
           :distanceMeter => t["distanceMeter"] as Number,
           :durationSecond => t["durationSecond"],
           :place => t["place"],
-          :larger => false });
+          :larger => isLargerPlace(t["place"]) });
     }
 
     var pois = [] as Array;

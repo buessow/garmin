@@ -3,13 +3,14 @@ import Toybox.Lang;
 using Toybox.WatchUi as Ui;
 
 // The widget's Menu-button entry point. Settings used to open directly; keeping it as a nested
-// item leaves the three route-POI views one button press away without losing any configuration.
+// item leaves the route-POI views one button press away without losing any configuration.
 class RoadbookMenu extends Ui.Menu2 {
   function initialize() {
     Menu2.initialize({ :title => "Roadbook" });
     addItem(new Ui.MenuItem("Water", null, :water, {}));
     addItem(new Ui.MenuItem("Toilet", null, :toilet, {}));
     addItem(new Ui.MenuItem("Restaurant/bar/bakery", null, :food, {}));
+    addItem(new Ui.MenuItem("Groceries", null, :grocery, {}));
     addItem(new Ui.MenuItem("Settings", null, :settings, {}));
     addItem(new Ui.MenuItem("Download course", null, :downloadCourse, {}));
   }
@@ -35,6 +36,10 @@ class RoadbookMenuDelegate extends Ui.Menu2InputDelegate {
         return;
       case :food:
         view.showPoi("food", "Restaurant/bar/bakery");
+        Ui.popView(Ui.SLIDE_DOWN);
+        return;
+      case :grocery:
+        view.showPoi("grocery", "Groceries");
         Ui.popView(Ui.SLIDE_DOWN);
         return;
       case :settings:
