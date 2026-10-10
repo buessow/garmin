@@ -26,7 +26,7 @@ class RoadbookClient {
   private var requestPending as Boolean = false;
   private var callback as (Method(
       towns as Array, pois as Array, course as Dictionary?, destination as Dictionary?,
-      status as String?, errorMessage as String?) as Void)?;
+      status as String?, errorMessage as String?, transientError as Boolean) as Void)?;
 
   function initialize() {
     // NOT "no course uploaded": a bare 404 only says the server answered and the path wasn't
@@ -46,7 +46,7 @@ class RoadbookClient {
       lat as Double?, lon as Double?, poi as String?,
       callback as Method(
           towns as Array, pois as Array, course as Dictionary?, destination as Dictionary?,
-          status as String?, errorMessage as String?) as Void) as Void {
+          status as String?, errorMessage as String?, transientError as Boolean) as Void) as Void {
     if (requestPending) {
       return;
     }
@@ -101,13 +101,9 @@ class RoadbookClient {
     var serverStatus = result["status"];
     if (code != 200) {
       Log.i(TAG, "onResult failed " + code + " " + serverStatus);
-      // The server names the reason ("unknown passcode", "no course uploaded", ...), which beats
-      // HttpClient's generic per-code label - but Garmin doesn't always hand us the body on an
-      // error code, so keep the label as a fallback.
-      var message = serverStatus instanceof String
-          ? serverStatus as String
-          : (result["errorMessage"] as String);
-      cb.invoke([] as Array, [] as Array, null, null, null, message);
+      cb.invoke(
+          [] as Array, [] as Array, null, null, null,
+          errorText(code, serverStatus, result["errorMessage"]), isTransientError(code));
       return;
     }
 
@@ -221,7 +217,43 @@ class RoadbookClient {
         " POIs, status " + serverStatus);
     cb.invoke(
         towns, pois, course, destination,
-        serverStatus instanceof String ? serverStatus as String : null, null);
+        serverStatus instanceof String ? serverStatus as String : null, null, false);
+  }
+
+  // What the rider sees for a failed request: the reason in a few words, plus the raw code so a
+  // report like "server busy (502)" can be matched to the server's logs. The server names its own
+  // reasons ("unknown passcode", "no course uploaded", ...), which beat any generic label - but
+  // Garmin doesn't always hand us the body on an error code.
+  private function errorText(code as Number, serverStatus, fallback) as String {
+    if (serverStatus instanceof String) {
+      return (serverStatus as String) + " (" + code + ")";
+    }
+    var label = null;
+    if (code == 502 || code == 503 || code == 504) {
+      label = "server busy";
+    } else if (code >= 500) {
+      label = "server error";
+    } else if (code == -104 || code == -1 || code == -2 || code == -3 || code == -4 ||
+        code == -1004) {
+      label = "no phone link";
+    } else if (code == 0 || code == -300) {
+      label = "no server conn";
+    } else if (code == -402 || code == -403) {
+      label = "reply too big";
+    } else if (fallback instanceof String) {
+      label = fallback as String;
+    } else {
+      label = "error";
+    }
+    return label + " (" + code + ")";
+  }
+
+  // Failures that say nothing about the course or the data already on screen - the connection
+  // or the server had a moment - so the view keeps showing the last good rows (with their age)
+  // instead of an empty table. A 4xx means this request is wrong (bad passcode, no course) and
+  // whatever is on screen should not be trusted.
+  private function isTransientError(code as Number) as Boolean {
+    return code <= 0 || code >= 500 || code == 408 || code == 429;
   }
 
   // Insertion sort: the list is at most a couple of dozen rows and already nearly ordered (both

@@ -165,7 +165,8 @@ class RoadbookView extends Ui.View {
 
   function onRoadbook(
       newTowns as Array, newPois as Array, newCourse as Dictionary?,
-      newDestination as Dictionary?, newStatus as String?, errorMessage as String?) as Void {
+      newDestination as Dictionary?, newStatus as String?, errorMessage as String?,
+      transientError as Boolean) as Void {
     // A menu selection can change mode while the previous HTTP request is still in flight. Do not
     // show that previous screen's empty result under the new heading; immediately request the mode
     // the rider actually selected now that the client is idle again.
@@ -179,12 +180,17 @@ class RoadbookView extends Ui.View {
       // The error belongs on the table, where it is readable - not behind a menu.
       openPoiMenuWhenLoaded = false;
       statusText = errorMessage;
-      towns = [] as Array;
-      pois = [] as Array;
-      // Destination is rider-relative like the towns, so it goes stale the same way; the course
-      // itself is kept - a dropped connection doesn't mean it's gone, and leaving the header up
-      // makes clear the error is about this request, not the setup.
-      destination = null;
+      // A connection or server hiccup keeps the last good rows: on a long climb without signal an
+      // empty screen helps nobody, while the footer's "updated Xm ago" says how old they are and
+      // the status line says why they aren't fresh. Only a real error (bad passcode, no course)
+      // clears them. Rider-relative distances drift as the ride goes on, which the age conveys.
+      if (!transientError) {
+        towns = [] as Array;
+        pois = [] as Array;
+        // The course itself is kept - leaving the header up makes clear the error is about this
+        // request, not the setup.
+        destination = null;
+      }
       Ui.requestUpdate();
       return;
     }
