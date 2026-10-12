@@ -1,0 +1,23 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="DexcomProbeApp"
+                    id="ae86cd5050234e1eb32856c0d8abe7fd"
+                    minSdkVersion="5.1.0"
+                    launcherIcon="@Drawables.LauncherIcon"
+                    name="@Strings.AppName"
+                    type="watch-app"
+                    version="0.1.0">
+        <!-- fenix7 only for now. A watch app on purpose: 768KB and no background wake window, so
+             neither the 64KB background budget nor the 30s limit can muddy what the BLE stack is
+             actually doing. minSdkVersion 5.1.0 is what CONNECTION_STRATEGY_SECURE_PAIR_BOND needs;
+             fenix7 reports 5.2.0. -->
+        <iq:products>
+            <iq:product id="fenix7"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="BluetoothLowEnergy"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+    </iq:application>
+</iq:manifest>

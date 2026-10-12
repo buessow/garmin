@@ -1,0 +1,9 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="P256BenchApp" id="7f025929687946b098a2d582505942b2" minSdkVersion="3.2.0"
+                    launcherIcon="@Drawables.LauncherIcon" name="@Strings.AppName"
+                    type="watch-app" version="0.1.0">
+        <iq:products><iq:product id="fenix7"/></iq:products>
+        <iq:permissions/>
+        <iq:languages><iq:language>eng</iq:language></iq:languages>
+    </iq:application>
+</iq:manifest>

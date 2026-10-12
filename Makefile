@@ -110,6 +110,10 @@ GlucoseDataField: bin-$(device)/GlucoseDataField.prg
 GlucoseWidget: bin-$(device)/GlucoseWidget.prg
 GlucoseWatchFace: bin-$(device)/GlucoseWatchFace.prg
 Roadbook: bin-$(device)/Roadbook.prg
+# BLE harness for the Dexcom G7 alternate channel - fenix7 only, see DexcomProbe/source.
+DexcomProbe: bin-$(device)/DexcomProbe.prg
+# On-watch P-256 timing, see P256Bench/source.
+P256Bench: bin-$(device)/P256Bench.prg
 # Same sources as Roadbook, built as a watch-app with a glance for the Edge generation that dropped
 # widgets. device= must be one of those (edge540/550/840/850/1040/1050/explore2/mtb).
 RoadbookGlance: bin-$(device)/RoadbookGlance.prg

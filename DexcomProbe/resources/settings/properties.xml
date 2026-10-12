@@ -1,0 +1,7 @@
+<properties>
+    <!-- The 16-byte shared key a phone derived by running EC-JPAKE with the sensor's PIN, as 32
+         hex characters. The watch cannot derive this itself: EC-JPAKE measures ~670s in Monkey C
+         on a fenix7, against a link the sensor will not hold that long. With the key in hand the
+         per-connection authentication is a single AES-128 block, which is native and instant. -->
+    <property id="SharedKeyHex" type="string"></property>
+</properties>
