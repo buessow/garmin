@@ -107,7 +107,7 @@ class InputHandler extends Ui.BehaviorDelegate {
     if (view.startImportedCourse()) {
       return true;
     }
-    view.showSegment((instance as RowSelectable).target);
+    view.selectRow((instance as RowSelectable).target);
     return true;
   }
 
@@ -121,12 +121,9 @@ class InputHandler extends Ui.BehaviorDelegate {
     if (view.startImportedCourse()) {
       return true;
     }
-    if (view.openPoiNavigationMenu()) {
-      return true;
-    }
     var target = view.segmentTargetAt(y);
     if (target != null) {
-      view.showSegment(target);
+      view.selectRow(target);
       return true;
     }
     view.refresh();

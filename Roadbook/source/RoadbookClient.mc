@@ -158,6 +158,11 @@ class RoadbookClient {
           // Position along the course - what a segment request sends back (see SegmentView).
           :courseMeter => p["courseMeter"],
             :kind => kind,
+            // open / closing_soon / closed / opening_soon / unknown at the projected arrival;
+            // null for POIs without opening hours (water, toilet) or from an older server.
+            :openingStatus => p["openingStatus"],
+            // The hours on the arrival day as text, e.g. "07:00-23:00"; null when unknown.
+            :openingHours => p["openingHours"],
             // Untyped so a new client remains usable while an older server (which omitted POI
             // coordinates) is still being replaced. The row can still be displayed; selecting it
             // reports that navigation is unavailable instead of failing the whole response.

@@ -117,7 +117,7 @@ class RoadbookView extends Ui.View {
       layTapTargets(dc.getWidth());
     } else {
       table.draw(dc, pois, null, null, statusText, footerText(), poiTitle);
-      setLayout([] as Array<Ui.Drawable>);
+      layTapTargets(dc.getWidth());
     }
   }
 
@@ -288,9 +288,8 @@ class RoadbookView extends Ui.View {
     poiTitle = title;
     lastQueryPos = null;
     statusText = "loading...";
-    // The POIs aren't here yet - the request goes out on the next position fix - so the menu can
-    // only be opened once the response arrives. See onTowns.
-    openPoiMenuWhenLoaded = true;
+    // The POIs show as the table, which taps through to each POI's detail screen - no selection
+    // menu opening over it once they arrive.
     Ui.requestUpdate();
   }
 
@@ -310,13 +309,27 @@ class RoadbookView extends Ui.View {
     return true;
   }
 
+  // A tapped row (or -1, the header): on the roadbook its segment, on a POI screen its detail
+  // screen (the header there just refreshes).
+  function selectRow(target as Number) as Void {
+    if (poiMode == null) {
+      showSegment(target);
+    } else if (target >= 0 && target < pois.size()) {
+      showPoiDetail(target);
+    } else {
+      refresh();
+    }
+  }
+
+  function showPoiDetail(index as Number) as Void {
+    var view = new PoiDetailView(pois[index] as Dictionary, method(:navigationFailed));
+    Ui.pushView(view, new PoiDetailDelegate(view), Ui.SLIDE_LEFT);
+  }
+
   // What a tap at screen height [y] selects on the roadbook screen: -1 for the header (title,
   // course, destination - the course end), a row index, or null (nothing, or a POI screen, whose
   // taps keep opening the POI selection menu).
   function segmentTargetAt(y as Number) as Number? {
-    if (poiMode != null) {
-      return null;
-    }
     return table.rowAt(y);
   }
 

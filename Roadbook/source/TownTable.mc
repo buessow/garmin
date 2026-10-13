@@ -38,6 +38,10 @@ class TownTable {
   // above green so a pass can't be taken for the destination's green at a glance, and lighter
   // than the original 0x33CCDD for sunlight, while still clearly not white.
   static const PEAK_COLOR = 0x66DDEE;
+  private const STATUS_SYMBOL_WIDTH = 14;
+  static const OPEN_COLOR = 0x33CC55;
+  static const SOON_COLOR = 0xFF9900;
+  static const CLOSED_COLOR = 0xEE3333;
 
   // Where the last draw put things, so a tap can be mapped back to what it hit (see rowAt): the
   // bottom of the header block (title, course, destination) and [top, bottom, index] per row.
@@ -171,7 +175,11 @@ class TownTable {
       // Wrapping rather than shrinking the font: these are read at a glance while riding, and the
       // time columns leave a peak row like "Grimselpass 2164" too little width on the 246px Edges.
       // The break lands between name and altitude, which is where it reads best anyway.
-      var lines = wrapName(dc, name, nameWidth);
+      // Food POIs get their opening status as a small symbol right after the name, room for which
+      // is kept when wrapping.
+      var openingStatus = town[:openingStatus];
+      var nameX = MARGIN;
+      var lines = wrapName(dc, name, openingStatus == null ? nameWidth : nameWidth - STATUS_SYMBOL_WIDTH);
       var thisHeight = lines.size() > 1 ? rowHeight + lineHeight : rowHeight;
       if (y + thisHeight > limitY) {
         break;
@@ -180,9 +188,9 @@ class TownTable {
       dc.setColor(
           peak ? PEAK_COLOR : (larger ? Gfx.COLOR_YELLOW : Gfx.COLOR_WHITE),
           Gfx.COLOR_TRANSPARENT);
-      dc.drawText(MARGIN, y, ROW_FONT, lines[0], Gfx.TEXT_JUSTIFY_LEFT);
+      dc.drawText(nameX, y, ROW_FONT, lines[0], Gfx.TEXT_JUSTIFY_LEFT);
       if (lines.size() > 1) {
-        dc.drawText(MARGIN, y + lineHeight, ROW_FONT, lines[1], Gfx.TEXT_JUSTIFY_LEFT);
+        dc.drawText(nameX, y + lineHeight, ROW_FONT, lines[1], Gfx.TEXT_JUSTIFY_LEFT);
       }
       // Distance then time, on the first line of a wrapped row. A row can be missing its duration
       // while others have one, so the distance column keeps its place either way instead of
@@ -197,6 +205,12 @@ class TownTable {
             width - MARGIN, y, ROW_FONT,
             showArrival ? formatClock(nowSec + second) : "+" + formatHoursMinutes(second),
             Gfx.TEXT_JUSTIFY_RIGHT);
+      }
+      if (openingStatus != null) {
+        var last = lines.size() - 1;
+        drawOpeningStatus(
+            dc, nameX + dc.getTextWidthInPixels(lines[last], ROW_FONT) + STATUS_SYMBOL_WIDTH / 2 + 1,
+            y + lineHeight * last + lineHeight / 2, openingStatus as String);
       }
       rowHits.add([y, y + thisHeight, i]);
       y += thisHeight;
@@ -265,6 +279,41 @@ class TownTable {
       }
     }
     return null;
+  }
+
+  // Open at arrival: filled green dot; closing soon: orange ring with a dot; opening soon: green
+  // ring; closed: filled red dot; unknown: a grey "?". Shapes as well as colours, so the states
+  // stay apart in sunlight or for a rider who can't tell red from green.
+  static function drawOpeningStatus(dc as Gfx.Dc, x as Number, y as Number, status as String) as Void {
+    var r = 5;
+    dc.setPenWidth(2);
+    if (status.equals("open")) {
+      dc.setColor(OPEN_COLOR, Gfx.COLOR_TRANSPARENT);
+      dc.fillCircle(x, y, r);
+    } else if (status.equals("closing_soon")) {
+      dc.setColor(SOON_COLOR, Gfx.COLOR_TRANSPARENT);
+      dc.drawCircle(x, y, r);
+      dc.fillCircle(x, y, 2);
+    } else if (status.equals("opening_soon")) {
+      dc.setColor(OPEN_COLOR, Gfx.COLOR_TRANSPARENT);
+      dc.drawCircle(x, y, r);
+    } else if (status.equals("closed")) {
+      dc.setColor(CLOSED_COLOR, Gfx.COLOR_TRANSPARENT);
+      dc.fillCircle(x, y, r);
+    } else {
+      dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
+      dc.drawText(x, y, Gfx.FONT_SYSTEM_XTINY, "?", Gfx.TEXT_JUSTIFY_CENTER | Gfx.TEXT_JUSTIFY_VCENTER);
+    }
+    dc.setPenWidth(1);
+  }
+
+  // The opening status as words, for the POI selection menu.
+  static function openingStatusText(status as String) as String {
+    if (status.equals("open")) { return "open"; }
+    if (status.equals("closing_soon")) { return "closes soon"; }
+    if (status.equals("opening_soon")) { return "opens soon"; }
+    if (status.equals("closed")) { return "closed"; }
+    return "hours unknown";
   }
 
   static function truncate(

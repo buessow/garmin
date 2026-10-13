@@ -28,6 +28,10 @@ class PoiNavigationMenu extends Ui.Menu2 {
       if (durationSecond != null) {
         detail += " / " + TownTable.formatClock(nowSec + (durationSecond as Number));
       }
+      var openingStatus = poi[:openingStatus];
+      if (openingStatus != null) {
+        detail += " / " + TownTable.openingStatusText(openingStatus as String);
+      }
       addItem(new Ui.MenuItem(
           displayName == null ? poi[:name] as String : displayName as String,
           detail,
@@ -61,8 +65,9 @@ class PoiNavigationMenuDelegate extends Ui.Menu2InputDelegate {
       return;
     }
     var poi = pois[index] as Dictionary;
-    var menu = new PoiActionMenu(poi);
-    Ui.pushView(menu, new PoiActionMenuDelegate(poi, onFailure), Ui.SLIDE_UP);
+    // The same detail screen a tap on the table row opens; its Select leads on to the actions.
+    var view = new PoiDetailView(poi, onFailure);
+    Ui.pushView(view, new PoiDetailDelegate(view), Ui.SLIDE_UP);
   }
 
   private function fail(message as String) as Void {
@@ -102,7 +107,8 @@ class PoiActionMenuDelegate extends Ui.Menu2InputDelegate {
     }
   }
 
-  private function navigateOnGarmin() as Void {
+  // Public: the POI detail screen's buttons call these directly.
+  function navigateOnGarmin() as Void {
     var latitude = poi[:latitude];
     var longitude = poi[:longitude];
     if (latitude == null || longitude == null) {
@@ -156,7 +162,7 @@ class PoiActionMenuDelegate extends Ui.Menu2InputDelegate {
   // The viewport form keeps the POI location centered and zoomed in. Type remains the first search
   // term because OSM and Google frequently use different names, with the OSM name as an additional
   // hint when the POI has a real one.
-  private function openGoogleMaps() as Void {
+  function openGoogleMaps() as Void {
     var latitude = poi[:latitude];
     var longitude = poi[:longitude];
     if (latitude == null || longitude == null) {
