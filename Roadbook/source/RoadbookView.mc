@@ -352,7 +352,8 @@ class RoadbookView extends Ui.View {
       color = row[:peak] == true ? TownTable.PEAK_COLOR :
           (row[:larger] == true ? Gfx.COLOR_YELLOW : Gfx.COLOR_WHITE);
     }
-    var view = new SegmentView(name, color, toMeter, currentPos);
+    var isPeak = index >= 0 && (towns[index] as Dictionary)[:peak] == true;
+    var view = new SegmentView(name, color, toMeter, currentPos, isPeak);
     Ui.pushView(view, new SegmentDelegate(view), Ui.SLIDE_LEFT);
   }
 

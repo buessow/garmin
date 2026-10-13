@@ -36,10 +36,17 @@ class SegmentView extends Ui.View {
   private var segment as Dictionary? = null;
   private var status as String = "loading...";
 
+  // A pass/high point: its segment can also be the whole climb (see onAction).
+  private var isPeak as Boolean;
+  private var climbMode as Boolean = false;
+  private var lastActionMs as Number = -1000;
+
   function initialize(
-      name as String, nameColor as Number, toMeter as Number?, position as [Double, Double]?) {
+      name as String, nameColor as Number, toMeter as Number?, position as [Double, Double]?,
+      isPeak as Boolean) {
     View.initialize();
     me.name = name;
+    me.isPeak = isPeak;
     me.nameColor = nameColor;
     me.toMeter = toMeter;
     me.position = position;
@@ -68,6 +75,9 @@ class SegmentView extends Ui.View {
     var to = toMeter;
     if (to != null) {
       parameters["toMeter"] = to.toString();
+      if (climbMode) {
+        parameters["climb"] = "true";
+      }
     }
     var pos = position;
     if (pos != null) {
@@ -76,6 +86,21 @@ class SegmentView extends Ui.View {
       RoadbookClient.addActivityTotals(parameters);
     }
     http.get("roadbook/segment", method(:onResult), parameters);
+  }
+
+  // Select/tap on the segment: a pass switches between "from here" and its whole climb, anything
+  // else just reloads (e.g. after riding on).
+  function onAction() as Void {
+    // One tap can arrive both as Select and as a tap; acting twice would toggle straight back.
+    var now = System.getTimer();
+    if (now - lastActionMs < 500) {
+      return;
+    }
+    lastActionMs = now;
+    if (isPeak) {
+      climbMode = !climbMode;
+    }
+    load();
   }
 
   function onResult(result as Dictionary<String, Object>) as Void {
@@ -117,7 +142,17 @@ class SegmentView extends Ui.View {
     }
 
     dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
-    var from = seg["fromStart"] == true ? "from course start" : "from here";
+    var from;
+    if (seg["climb"] == true) {
+      var altitudes = seg["altitudeMeter"] as Array<Number>;
+      from = "climb from " + (altitudes.size() > 0 ? altitudes[0] + " m" : "low point");
+    } else {
+      from = seg["fromStart"] == true ? "from course start" : "from here";
+    }
+    // A pass names the other mode a tap switches to.
+    if (isPeak && status.length() == 0) {
+      from += climbMode ? " - tap: from here" : " - tap: climb";
+    }
     dc.drawText(width / 2, y, LABEL_FONT,
         status.length() > 0 ? from + " - " + status : from, Gfx.TEXT_JUSTIFY_CENTER);
     y += dc.getFontHeight(LABEL_FONT) + 2;
@@ -134,8 +169,12 @@ class SegmentView extends Ui.View {
     var duration = seg["durationSecond"];
     if (duration != null) {
       var second = duration as Number;
+      // The arrival always counts from the rider: for a climb that starts elsewhere the server
+      // sends that time separately (none when the rider has no position or is past the top).
+      var ahead = seg["climb"] == true ? seg["aheadSecond"] : second;
       dc.drawText(width / 2, y, TIME_FONT,
-          TownTable.formatHoursMinutes(second) + " h   " + TownTable.formatClock(Util.nowSec() + second),
+          TownTable.formatHoursMinutes(second) + " h" +
+              (ahead == null ? "" : "   " + TownTable.formatClock(Util.nowSec() + (ahead as Number))),
           Gfx.TEXT_JUSTIFY_CENTER);
       y += dc.getFontHeight(TIME_FONT);
     }
@@ -303,7 +342,8 @@ class SegmentView extends Ui.View {
   }
 }
 
-// Back returns to the roadbook (the default); Select or a tap reloads, e.g. after riding on.
+// Back returns to the roadbook (the default); Select or a tap is SegmentView.onAction: a pass
+// toggles between "from here" and its whole climb, anything else reloads.
 class SegmentDelegate extends Ui.BehaviorDelegate {
   private var view as SegmentView;
 
@@ -313,12 +353,12 @@ class SegmentDelegate extends Ui.BehaviorDelegate {
   }
 
   function onSelect() as Boolean {
-    view.load();
+    view.onAction();
     return true;
   }
 
   function onTap(clickEvent as Ui.ClickEvent) as Boolean {
-    view.load();
+    view.onAction();
     return true;
   }
 }
