@@ -114,9 +114,26 @@ class RoadbookView extends Ui.View {
     View.onUpdate(dc);
     if (poiMode == null) {
       table.draw(dc, towns, course, destination, statusText, footerText(), "Roadbook");
+      layTapTargets(dc.getWidth());
     } else {
       table.draw(dc, pois, null, null, statusText, footerText(), poiTitle);
+      setLayout([] as Array<Ui.Drawable>);
     }
+  }
+
+  // Invisible selectables over the header and every visible row, renewed after each draw. On the
+  // touch Edges a tap reaches the app only as Select, without a position; the system itself maps
+  // it to the selectable under the finger (onSelectable) - the way GlucoseWidget's buttons work.
+  private function layTapTargets(width as Number) as Void {
+    var areas = table.tapAreas();
+    var targets = [] as Array<Ui.Drawable>;
+    for (var i = 0; i < areas.size(); i++) {
+      var area = areas[i] as Array<Number>;
+      if (area[1] > area[0]) {
+        targets.add(new RowSelectable(area[2], area[0], width, area[1] - area[0]));
+      }
+    }
+    setLayout(targets);
   }
 
   // Bypasses both the movement threshold and the failure backoff below - used by InputHandler
@@ -291,6 +308,63 @@ class RoadbookView extends Ui.View {
     var menu = new PoiNavigationMenu(pois, poiTitle);
     Ui.pushView(menu, new PoiNavigationMenuDelegate(pois, method(:navigationFailed)), Ui.SLIDE_UP);
     return true;
+  }
+
+  // What a tap at screen height [y] selects on the roadbook screen: -1 for the header (title,
+  // course, destination - the course end), a row index, or null (nothing, or a POI screen, whose
+  // taps keep opening the POI selection menu).
+  function segmentTargetAt(y as Number) as Number? {
+    if (poiMode != null) {
+      return null;
+    }
+    return table.rowAt(y);
+  }
+
+  // Button-only Edges reach the same segments through a menu - Select used to refresh, which
+  // stays available as its last item.
+  function openSegmentMenu() as Void {
+    var dest = destination;
+    var menu = new SegmentMenu(towns, dest == null ? null : dest[:name] as String);
+    Ui.pushView(menu, new SegmentMenuDelegate(me), Ui.SLIDE_UP);
+  }
+
+  // Opens the segment from here (or the course start) to row [index], or to the course end for -1.
+  // Rows from a server that predates segments carry no course position and are ignored.
+  function showSegment(index as Number) as Void {
+    var name;
+    var color = Gfx.COLOR_WHITE;
+    var toMeter = null;
+    if (index < 0) {
+      var dest = destination;
+      var c = course;
+      name = dest != null ? dest[:name] as String : (c != null ? c[:name] as String : "Course end");
+      color = Gfx.COLOR_GREEN;
+    } else {
+      if (index >= towns.size()) {
+        return;
+      }
+      var row = towns[index] as Dictionary;
+      if (row[:courseMeter] == null) {
+        return;
+      }
+      toMeter = row[:courseMeter] as Number;
+      name = rowLabel(row);
+      color = row[:peak] == true ? TownTable.PEAK_COLOR :
+          (row[:larger] == true ? Gfx.COLOR_YELLOW : Gfx.COLOR_WHITE);
+    }
+    var view = new SegmentView(name, color, toMeter, currentPos);
+    Ui.pushView(view, new SegmentDelegate(view), Ui.SLIDE_LEFT);
+  }
+
+  // A row's name as the table shows it: a pass by name (or altitude when it has none), a POI by
+  // its display name.
+  static function rowLabel(row as Dictionary) as String {
+    if (row[:peak] == true) {
+      var peakName = row[:name];
+      return peakName == null ? (row[:altitudeMeter] as Number) + " m" : peakName as String;
+    }
+    var displayName = row[:displayName];
+    return displayName == null ? row[:name] as String : displayName as String;
   }
 
   function navigationFailed(message as String) as Void {

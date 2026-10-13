@@ -74,7 +74,7 @@ class RoadbookClient {
   // an early detour can still inform predictions after the rider rejoins the planned route.
   // Garmin exposes all fields as nullable. Send them as one complete observation or not at all;
   // a partial sample cannot separate slow riding from extra climbing.
-  private function addActivityTotals(parameters as Dictionary) as Void {
+  static function addActivityTotals(parameters as Dictionary) as Void {
     var info = Activity.getActivityInfo();
     if (info == null || info.timerTime == null || info.elapsedDistance == null ||
         info.totalAscent == null || info.timerTime <= 0 || info.elapsedDistance < 0 ||
@@ -133,6 +133,8 @@ class RoadbookClient {
           :name => t["name"] as String,
           :distanceMeter => t["distanceMeter"] as Number,
           :durationSecond => t["durationSecond"],
+          // Position along the course - what a segment request sends back (see SegmentView).
+          :courseMeter => t["courseMeter"],
           :place => t["place"],
           :larger => isLargerPlace(t["place"]) });
     }
@@ -153,6 +155,8 @@ class RoadbookClient {
             // straight-line distance between the route and the POI, not route distance ahead.
             :offRouteMeter => p["offRouteMeter"],
             :durationSecond => p["durationSecond"],
+          // Position along the course - what a segment request sends back (see SegmentView).
+          :courseMeter => p["courseMeter"],
             :kind => kind,
             // Untyped so a new client remains usable while an older server (which omitted POI
             // coordinates) is still being replaced. The row can still be displayed; selecting it
@@ -176,6 +180,8 @@ class RoadbookClient {
             :name => name,
             :distanceMeter => lt["distanceMeter"] as Number,
             :durationSecond => lt["durationSecond"],
+          // Position along the course - what a segment request sends back (see SegmentView).
+          :courseMeter => lt["courseMeter"],
             :place => lt["place"],
             :larger => true });
       }
@@ -193,6 +199,8 @@ class RoadbookClient {
             :name => p["name"],
             :distanceMeter => p["distanceMeter"] as Number,
             :durationSecond => p["durationSecond"],
+          // Position along the course - what a segment request sends back (see SegmentView).
+          :courseMeter => p["courseMeter"],
             :altitudeMeter => p["altitudeMeter"] as Number,
             :place => null,
             :larger => false,
@@ -210,7 +218,9 @@ class RoadbookClient {
       destination = {
           :name => dd["name"] as String,
           :distanceMeter => dd["distanceMeter"] as Number,
-          :durationSecond => dd["durationSecond"] };
+          :durationSecond => dd["durationSecond"],
+          // Position along the course - what a segment request sends back (see SegmentView).
+          :courseMeter => dd["courseMeter"] };
     }
 
     Log.i(TAG, "onResult " + towns.size() + " roadbook rows, " + pois.size() +

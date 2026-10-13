@@ -37,7 +37,12 @@ class TownTable {
   // fine - it is quantised to RGB565, which for a flat UI colour is invisible. Blue is kept a shade
   // above green so a pass can't be taken for the destination's green at a glance, and lighter
   // than the original 0x33CCDD for sunlight, while still clearly not white.
-  private const PEAK_COLOR = 0x66DDEE;
+  static const PEAK_COLOR = 0x66DDEE;
+
+  // Where the last draw put things, so a tap can be mapped back to what it hit (see rowAt): the
+  // bottom of the header block (title, course, destination) and [top, bottom, index] per row.
+  private var headerBottom as Number = 0;
+  private var rowHits as Array = [] as Array;
 
   function draw(
       dc as Gfx.Dc, towns as Array, course as Dictionary?, destination as Dictionary?,
@@ -109,6 +114,9 @@ class TownTable {
       dc.drawText(width / 2, y, ROW_FONT, destName + destSuffix, Gfx.TEXT_JUSTIFY_CENTER);
       y += dc.getFontHeight(ROW_FONT) + 4;
     }
+
+    headerBottom = y;
+    rowHits = [] as Array;
 
     if (statusText != null && statusText.length() > 0) {
       dc.setColor(Gfx.COLOR_LT_GRAY, Gfx.COLOR_TRANSPARENT);
@@ -190,6 +198,7 @@ class TownTable {
             showArrival ? formatClock(nowSec + second) : "+" + formatHoursMinutes(second),
             Gfx.TEXT_JUSTIFY_RIGHT);
       }
+      rowHits.add([y, y + thisHeight, i]);
       y += thisHeight;
     }
 
@@ -233,7 +242,32 @@ class TownTable {
     return best;
   }
 
-  private function truncate(
+  // The last draw's tap areas as [top, bottom, target]: the header (target -1, the course end)
+  // and each visible row (target = its index). RoadbookView lays selectables over them.
+  function tapAreas() as Array {
+    var areas = [[0, headerBottom, -1]] as Array;
+    for (var i = 0; i < rowHits.size(); i++) {
+      areas.add(rowHits[i]);
+    }
+    return areas;
+  }
+
+  // What a tap at screen height [y] hit in the last drawn table: -1 for the header (title, course,
+  // destination), a row's index into the towns array, or null for neither.
+  function rowAt(y as Number) as Number? {
+    if (y < headerBottom) {
+      return -1;
+    }
+    for (var i = 0; i < rowHits.size(); i++) {
+      var hit = rowHits[i] as Array<Number>;
+      if (y >= hit[0] && y < hit[1]) {
+        return hit[2];
+      }
+    }
+    return null;
+  }
+
+  static function truncate(
       dc as Gfx.Dc, text as String, font as Gfx.FontType, maxWidth as Number) as String {
     if (dc.getTextWidthInPixels(text, font) <= maxWidth) {
       return text;
@@ -254,7 +288,7 @@ class TownTable {
 
   // Always H:MM, never "48 min": the minutes form is ambiguous once a "+" marks it as a span, and
   // H:MM lines the time-to-go column up digit-for-digit with the arrival clock beside it.
-  private function formatHoursMinutes(second as Number) as String {
+  static function formatHoursMinutes(second as Number) as String {
     var minute = (second + 30) / 60;
     return (minute / 60) + ":" + (minute % 60).format("%02d");
   }
@@ -275,7 +309,7 @@ class TownTable {
     return hour + ":" + info.min.format("%02d");
   }
 
-  private function formatDistance(distanceMeter as Number) as String {
+  static function formatDistance(distanceMeter as Number) as String {
     if (distanceMeter < 1000) {
       return distanceMeter + " m";
     }
