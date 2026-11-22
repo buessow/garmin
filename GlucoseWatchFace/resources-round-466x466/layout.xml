@@ -1,0 +1,40 @@
+<resources>
+  <jsonData id="overrides">
+    {
+      "devices": [
+        {
+          "deviceIds": ["fenix9pro51mm"],
+          "graph": {
+            "addMinMaxYOffset": -14
+          }
+        }
+      ]
+    }
+  </jsonData>
+
+  <layout id="WatchFace">
+    <drawable id="BackgroundDark" visible="true" />
+    <drawable id="BackgroundLight" visible="false" />
+    <drawable id="DateValueGraph" class="Shared.Graph">
+      <param name="x">0</param>
+      <param name="y">210</param>
+      <param name="width">466</param>
+      <param name="height">185</param>
+    </drawable>
+    <label id="DateLabel" x="center" y="10" font="Graphics.FONT_SYSTEM_SMALL" justification="Graphics.TEXT_JUSTIFY_CENTER" color="Graphics.COLOR_WHITE" />
+    <drawable id="Time" class="Time">
+      <param name="locX">303</param>
+      <param name="locY">46</param>
+      <param name="hourMinuteSpace">1</param>
+      <param name="hourFont">Graphics.FONT_SYSTEM_NUMBER_HOT</param>
+      <param name="minuteFont">Graphics.FONT_SYSTEM_NUMBER_MILD</param>
+    </drawable>
+    <label id="GlucoseLabel" x="center" y="400" font="Graphics.FONT_SYSTEM_LARGE" justification="Graphics.TEXT_JUSTIFY_CENTER" color="Graphics.COLOR_WHITE" />
+    <label id="Data1Label" x="149" y="67" font="Graphics.FONT_SYSTEM_TINY" justification="Graphics.TEXT_JUSTIFY_RIGHT" color="Graphics.COLOR_WHITE" />
+    <label id="Data2Label" x="149" y="108" font="Graphics.FONT_SYSTEM_XTINY" justification="Graphics.TEXT_JUSTIFY_RIGHT" color="Graphics.COLOR_WHITE" />
+    <label id="Data3Label" x="149" y="139" font="Graphics.FONT_SYSTEM_XTINY" justification="Graphics.TEXT_JUSTIFY_RIGHT" color="Graphics.COLOR_WHITE" />
+    <label id="Data4Label" x="149" y="169" font="Graphics.FONT_SYSTEM_XTINY" justification="Graphics.TEXT_JUSTIFY_RIGHT" color="Graphics.COLOR_WHITE" />
+
+    <label id="MessageLabel" x="21" y="169" font="Graphics.FONT_SYSTEM_XTINY" justification="Graphics.TEXT_JUSTIFY_LEFT" color="Graphics.COLOR_RED" />
+  </layout>
+</resources>

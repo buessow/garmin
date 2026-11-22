@@ -19,7 +19,7 @@
             "addMinMaxYOffset": -14
           }
         }, {
-          "deviceIds": ["fenix847mm"],
+          "deviceIds": ["fenix847mm", "fenix947mm", "fenix9pro47mm"],
           "graph": {
             "addMinMaxYOffset": -14
           }

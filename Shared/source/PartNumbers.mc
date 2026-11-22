@@ -124,5 +124,13 @@ module PartNumbers {
         "006-B4536-00" => "fenix847mm",
         "006-B4534-00" => "fenix843mm",
         "006-B4533-00" => "fenix8solar51mm",
+        "006-B4666-00" => "fenixe",
+        "006-B4952-00" => "fenix9pro43mm",
+        "006-B4953-00" => "fenix9pro47mm",
+        "006-B4954-00" => "fenix9pro51mm",
+        "006-B4955-00" => "fenix9prosolar47mm",
+        "006-B4956-00" => "fenix9prosolar51mm",
+        "006-B5133-00" => "fenix943mm",
+        "006-B5134-00" => "fenix947mm",
     };
 }}
