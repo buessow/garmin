@@ -132,5 +132,13 @@ module PartNumbers {
         "006-B4956-00" => "fenix9prosolar51mm",
         "006-B5133-00" => "fenix943mm",
         "006-B5134-00" => "fenix947mm",
+        "006-B4631-00" => "fenix8pro47mm",
+        "006-B4879-00" => "d2mach2",
+        "006-B5056-00" => "d2mach2pro",
+        "006-B5000-00" => "marq3",
+        "006-B4570-00" => "fr57047mm",
+        "006-B4643-00" => "venu445mm",
+        "006-B4875-00" => "approachs7247mm",
+        "006-B4223-00" => "descentmk351mm",
     };
 }}

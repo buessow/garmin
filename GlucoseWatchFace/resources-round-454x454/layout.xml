@@ -19,7 +19,7 @@
             "addMinMaxYOffset": -14
           }
         }, {
-          "deviceIds": ["fenix847mm", "fenix947mm", "fenix9pro47mm"],
+          "deviceIds": ["fenix847mm", "fenix8pro47mm", "fenix947mm", "fenix9pro47mm", "d2mach2", "d2mach2pro", "marq3", "fr57047mm", "venu445mm", "approachs7247mm", "descentmk351mm"],
           "graph": {
             "addMinMaxYOffset": -14
           }
