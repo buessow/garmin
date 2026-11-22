@@ -146,5 +146,15 @@ module PartNumbers {
         "006-B5169-00" => "enduro4",
         "006-B4596-00" => "fenix7xpronowifi",
         "006-B4595-00" => "fenix7pronowifi",
+        "006-B4574-00" => "fr57042mm",
+        "006-B4916-00" => "fr70",
+        "006-B4815-00" => "fr170",
+        "006-B4814-00" => "fr170m",
+        "006-B4644-00" => "venu441mm",
+        "006-B4586-00" => "instinct3amoled45mm",
+        "006-B4678-00" => "instinctcrossoveramoled",
+        "006-B4588-00" => "descentg2",
+        "006-B4222-00" => "descentmk343mm",
+        "006-B4656-00" => "approachs50",
     };
 }}
