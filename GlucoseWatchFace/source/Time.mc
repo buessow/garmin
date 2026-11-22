@@ -1,7 +1,6 @@
 import Toybox.Lang;
 
 using Shared.Log;
-using Shared.PartNumbers;
 using Shared.Util;
 using Toybox.Application.Properties;
 using Toybox.Graphics as Gfx;

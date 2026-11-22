@@ -4,6 +4,7 @@
       "devices": [
         {
           "deviceIds": ["venu"],
+          "partNumbers": ["006-B3226-00", "006-B3389-00"],
           "time": {
             "locY": 47,
             "addMinuteY": 3
@@ -11,6 +12,7 @@
         },
         {
           "deviceIds": ["fr165", "fr165m"],
+          "partNumbers": ["006-B4432-00", "006-B4433-00"],
           "time": {
             "locX": 255,
             "locY": 55,

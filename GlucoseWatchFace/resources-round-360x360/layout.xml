@@ -4,12 +4,14 @@
       "devices": [
         {
            "deviceIds": ["venu2s"],
+           "partNumbers": ["006-B3704-00", "006-B3949-00", "006-B4175-00", "006-B4181-00"],
            "time": {
              "locY": 40,
              "addMinuteY": -6
            }
         }, {
            "deviceIds": ["fr265s"],
+           "partNumbers": ["006-B4258-00"],
            "time": { "addMinuteY": -2 }
         }
       ]

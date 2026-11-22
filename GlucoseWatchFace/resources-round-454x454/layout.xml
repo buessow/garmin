@@ -4,6 +4,7 @@
       "devices": [
         {
           "deviceIds": ["approachs7047mm", "epix2pro51mm"],
+          "partNumbers": ["006-B4234-00", "006-B4314-00", "006-B4542-00", "006-B4556-00"],
           "time": {
             "addMinuteY": -5
           },
@@ -12,6 +13,7 @@
           }
         }, {
           "deviceIds": ["fr965"],
+          "partNumbers": ["006-B4315-00"],
           "time": {
             "addMinuteY": 1
           },
@@ -20,6 +22,7 @@
           }
         }, {
           "deviceIds": ["fenix847mm", "fenix8pro47mm", "fenix947mm", "fenix9pro47mm", "d2mach2", "d2mach2pro", "marq3", "fr57047mm", "venu445mm", "approachs7247mm", "descentmk351mm"],
+          "partNumbers": ["006-B4536-00", "006-B4775-00", "006-B4631-00", "006-B5134-00", "006-B4953-00", "006-B4879-00", "006-B5056-00", "006-B5000-00", "006-B4570-00", "006-B4643-00", "006-B4944-00", "006-B4875-00", "006-B4223-00"],
           "graph": {
             "addMinMaxYOffset": -14
           }

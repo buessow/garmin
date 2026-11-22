@@ -4,6 +4,7 @@
       "devices": [
         {
           "deviceIds": ["fenix9pro51mm"],
+          "partNumbers": ["006-B4954-00"],
           "graph": {
             "addMinMaxYOffset": -14
           }

@@ -4,6 +4,7 @@
       "devices": [
         {
            "deviceIds": ["fr955"],
+           "partNumbers": ["006-B4024-00"],
            "time": {
               "locX": 175,
               "locY": 38,
@@ -11,11 +12,13 @@
            }
         }, {
            "deviceIds": ["fr255", "fr255m", "vivoactive4", "legacyherofirstavenger", "legacysagadarthvader"],
+           "partNumbers": ["006-B3992-00", "006-B3990-00", "006-B3225-00", "006-B3388-00", "006-B3501-00", "006-B3536-00", "006-B3499-00", "006-B3538-00"],
            "time": {
             "addMinuteY": 4
            }
         }, {
            "deviceIds": ["fenix7", "fenix7s", "fenix7pro"],
+           "partNumbers": ["006-B3906-00", "006-B3909-00", "006-B3905-00", "006-B3908-00", "006-B4375-00"],
            "time": {
              "locX": 180,
              "addMinuteY": -2

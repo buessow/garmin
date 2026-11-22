@@ -1,6 +1,6 @@
 project.manifest = manifest.xml
 base.sourcePath = source;../Shared/source
 base.resourcePath = resources;../Shared/resources
-base.excludeAnnotations = fitContributor
+base.excludeAnnotations = fitContributor;deviceMap
 fenix5xplus.resourcePath = $(fenix5plus.resourcePath)
 fenix5splus.resourcePath = $(fenix5plus.resourcePath)

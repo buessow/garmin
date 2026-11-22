@@ -4,15 +4,18 @@
       "devices": [
         {
            "deviceIds": ["fr245", "fr245m", "fr745"],
+           "partNumbers": ["006-B3076-00", "006-B3145-00", "006-B3914-00", "006-B3077-00", "006-B3321-00", "006-B3913-00", "006-B3589-00", "006-B3794-00"],
            "time": { "addMinuteY": 5 }
         }, {
            "deviceIds": ["fr945", "fr945lte"],
+           "partNumbers": ["006-B3113-00", "006-B3441-00", "006-B3652-00"],
            "time": {
              "locX": 170,
              "addMinuteY": 5
            }
         }, {
            "deviceIds": ["descentmk2s", "fenix6spro"],
+           "partNumbers": ["006-B3542-00", "006-B3930-00", "006-B3288-00", "006-B3513-00", "006-B3765-00", "006-B3769-00"],
            "time": { "addMinuteY": -2 }
         }
       ]

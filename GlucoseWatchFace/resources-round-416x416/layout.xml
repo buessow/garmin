@@ -4,6 +4,7 @@
       "devices": [
         {
            "deviceIds": ["epix2", "epix2pro47mm", "epix2pro51mm", "fenix843mm"],
+           "partNumbers": ["006-B3943-00", "006-B3944-00", "006-B4313-00", "006-B4314-00", "006-B4542-00", "006-B4556-00", "006-B4534-00"],
            "time": {
              "addMinuteY": 2
            }

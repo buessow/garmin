@@ -44,6 +44,11 @@ GlucoseDataField/resources-edge%/layout.xml: Tools/connectiq_x-1.0-all.jar
 			--devices=/Users/robertbuessow/CIQ/Devices \
 			--output=GlucoseDataField --generate $(@:GlucoseDataField/resources-%/layout.xml=%)
 
+# Regenerates the "partNumbers" of the watch face layout overrides from their "deviceIds".
+.PHONY: override-part-numbers
+override-part-numbers:
+	./sync_override_part_numbers.py
+
 %/resources/_version.xml: %/manifest.xml
 	v=`xmlstarlet select --text --template --value-of '//iq:manifest/iq:application/@version' -n $<`; \
 	echo "<strings><string id='Version'>$$v</string><string id='BuildTime'>`date -Iminutes`</string></strings>" > "$@"

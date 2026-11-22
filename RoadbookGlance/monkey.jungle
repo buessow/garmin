@@ -8,4 +8,4 @@ base.sourcePath = source;../Roadbook/source;../Shared/source
 # No resources of its own: the version shown in the app comes from BuildInfo.VERSION in the
 # generated _Version.mc, which is built per-app from this manifest.
 base.resourcePath = ../Roadbook/resources;../Roadbook/resources-local
-base.excludeAnnotations = glucose;graph;partNumbers;exclude;fitContributor;showConnected;pumpControl
+base.excludeAnnotations = glucose;graph;partNumbers;deviceMap;exclude;fitContributor;showConnected;pumpControl

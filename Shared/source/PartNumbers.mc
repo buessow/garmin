@@ -1,7 +1,7 @@
 import Toybox.Lang;
 
 module Shared {
-(:partNumbers)
+(:deviceMap)
 module PartNumbers {
     var map as Dictionary<String, String> = {
         "006-B1836-00" => "edge_1000",
