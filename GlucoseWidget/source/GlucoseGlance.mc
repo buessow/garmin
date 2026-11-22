@@ -36,40 +36,51 @@ class GlucoseGlance extends Ui.GlanceView {
     dc.setColor(Gfx.COLOR_WHITE, Gfx.COLOR_TRANSPARENT);
     // Uncomment next line for layout debugging.
     // dc.drawRectangle(0, 0, dc.getWidth()-1, dc.getHeight()-1);
+    var h = dc.getHeight();
     var fontHeight = dc.getFontHeight(Gfx.FONT_GLANCE);
+    var numberHeight = dc.getFontHeight(Gfx.FONT_GLANCE_NUMBER);
     var xMargin = 12;
+    // The glance window is only about three lines tall and glyphs overshoot their text box by a
+    // pixel or two, so keep the rows a little inside it: top row, centered row and bottom row
+    // are spread over [yMargin, h - yMargin]. The margin shrinks when the window is tight.
+    var yMargin = Util.min(h / 16 + 1, Util.max(0, (h - 3 * fontHeight) / 2));
+    var yTop = yMargin;
+    var yBottom = h - yMargin - fontHeight;
+    var yMid = (yTop + yBottom) / 2;
     dc.drawText(
         xMargin,
-        0, 
+        yTop,
         Gfx.FONT_GLANCE,
         "GLUCOSE",
         Gfx.TEXT_JUSTIFY_LEFT);
+    // The big number takes the space below the title, centered, but never past the bottom margin.
+    var yNumber = yTop + fontHeight + (h - yMargin - yTop - fontHeight - numberHeight) / 2;
+    yNumber = Util.min(yNumber, h - yMargin - numberHeight);
     drawText2(
         dc,
         xMargin,
-        dc.getHeight() / 3, 
+        yNumber,
         data.getGlucoseStr(),
         Gfx.FONT_GLANCE_NUMBER,
         data.getGlucoseUnitStr(),
         Gfx.FONT_GLANCE);
     var xValue = (100 * dc.getWidth()) / 160;
-    var yMargin = 2;
     dc.drawText(
-        xValue, 
-        yMargin, 
-        Gfx.FONT_GLANCE, 
+        xValue,
+        yTop,
+        Gfx.FONT_GLANCE,
         data.getGlucoseAgeStr(),
         Gfx.TEXT_JUSTIFY_LEFT);
-      dc.drawText(
+    dc.drawText(
         xValue,
-        dc.getHeight() / 2 - fontHeight / 2,
-        Gfx.FONT_GLANCE, 
+        yMid,
+        Gfx.FONT_GLANCE,
         data.getGlucoseDeltaPerMinuteStr(),
         Gfx.TEXT_JUSTIFY_LEFT);
     dc.drawText(
-        xValue, 
-        dc.getHeight() - fontHeight - yMargin,
-        Gfx.FONT_GLANCE, 
+        xValue,
+        yBottom,
+        Gfx.FONT_GLANCE,
         data.getRemainingInsulinStr(),
         Gfx.TEXT_JUSTIFY_LEFT);
   }
