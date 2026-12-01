@@ -12,7 +12,7 @@ class DateValues {
       values as Array<Number>?, 
       size as Number) {
     if (values == null) {
-      data = new [2*size];
+      data = new [2*size] as Array<Number>;
     } else {
       data = values;
       count = 2 * size;

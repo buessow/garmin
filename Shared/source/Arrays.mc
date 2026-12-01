@@ -14,7 +14,7 @@ module Shared {
       if (b < e) {
         // Grow array if needed
         if (s.size() == scnt) {
-          s.addAll(new [scnt]);
+          s.addAll(new [scnt] as Array<Number>);
         }
         s[scnt] = b + e << 16;
         return scnt + 1;
